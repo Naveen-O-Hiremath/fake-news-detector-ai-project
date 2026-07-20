@@ -1,0 +1,97 @@
+[project]
+name = "fake-news-detector-backend"
+version = "0.1.0"
+description = "AI Fake News Detection Platform — backend (Clean Architecture / DDD)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi[standard]>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+    "redis>=5.2.0",
+    "celery[redis]>=5.4.0",
+    "flower>=2.0.1",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[argon2]>=1.7.4",
+    "python-multipart>=0.0.12",
+    "structlog>=24.4.0",
+    "httpx>=0.27.0",
+    "tenacity>=9.0.0",
+    "qdrant-client>=1.12.0",
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
+    "pydantic-ai>=0.0.13",
+    "pytesseract>=0.3.13",
+    "pypdf>=5.1.0",
+    "pdf2image>=1.17.0",
+    "langdetect>=1.0.9",
+    "spacy>=3.8.0",
+    "pillow>=11.0.0",
+    "opentelemetry-api>=1.28.0",
+    "opentelemetry-sdk>=1.28.0",
+    "opentelemetry-instrumentation-fastapi>=0.49b0",
+    "prometheus-fastapi-instrumentator>=7.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-mock>=3.14.0",
+    "httpx>=0.27.0",
+    "faker>=33.0.0",
+    "factory-boy>=3.3.1",
+    "ruff>=0.7.0",
+    "mypy>=1.13.0",
+    "pre-commit>=4.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+markers = [
+    "integration: requires a live service (Postgres/Redis) — see docs/testing-strategy.md",
+]
+
+[tool.coverage.run]
+source = ["src/app"]
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+    # These adapters are contract-tested against a live Postgres in the
+    # integration tier (tests/integration/test_repository_postgres.py, run
+    # in CI with a postgres service container) rather than the fast unit/API
+    # suite, which substitutes FakeUserRepository. See docs/testing-strategy.md.
+    "src/app/infrastructure/repositories/sqlalchemy_user_repository.py",
+]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]

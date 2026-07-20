@@ -1,0 +1,134 @@
+name: fake-news-detector
+
+x-backend-env: &backend-env
+  env_file:
+    - .env
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fnd_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-fake_news_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fnd_user} -d ${POSTGRES_DB:-fake_news_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [fnd-net]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [fnd-net]
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks: [fnd-net]
+
+  backend:
+    <<: *backend-env
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --app-dir src
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/migrations:/app/migrations
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [fnd-net]
+
+  celery-worker:
+    <<: *backend-env
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
+    command: celery -A app.infrastructure.messaging.celery_app worker --loglevel=info --concurrency=4
+    volumes:
+      - ./backend/src:/app/src
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [fnd-net]
+
+  celery-beat:
+    <<: *backend-env
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
+    command: celery -A app.infrastructure.messaging.celery_app beat --loglevel=info
+    volumes:
+      - ./backend/src:/app/src
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [fnd-net]
+
+  flower:
+    <<: *backend-env
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
+    command: celery -A app.infrastructure.messaging.celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    depends_on: [redis]
+    networks: [fnd-net]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
+    env_file: [.env]
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"
+    depends_on: [backend]
+    networks: [fnd-net]
+
+networks:
+  fnd-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  qdrant_data:
