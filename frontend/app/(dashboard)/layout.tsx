@@ -16,14 +16,18 @@ import { useAuthStore } from "@/lib/auth-store";
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const accessToken = useAuthStore((state) => state.accessToken);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   useEffect(() => {
-    if (!accessToken) {
+    // Wait for the persisted token to be read back from localStorage first
+    // — on a hard reload this effect runs before hydration finishes, and
+    // accessToken is momentarily null even for an already-logged-in user.
+    if (hasHydrated && !accessToken) {
       router.replace("/login");
     }
-  }, [accessToken, router]);
+  }, [hasHydrated, accessToken, router]);
 
-  if (!accessToken) return null;
+  if (!hasHydrated || !accessToken) return null;
 
   return (
     <div className="flex min-h-screen">

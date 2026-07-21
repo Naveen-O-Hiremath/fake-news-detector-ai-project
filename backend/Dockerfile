@@ -3,7 +3,8 @@ FROM python:3.13-slim AS base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app/src
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential libpq-dev curl \
@@ -15,12 +16,7 @@ COPY pyproject.toml ./
 
 # ---------- dev ----------
 FROM base AS dev
-RUN pip install --upgrade pip && pip install -e ".[dev]" --no-build-isolation || pip install \
-    "fastapi[standard]" uvicorn[standard] pydantic pydantic-settings \
-    "sqlalchemy[asyncio]" asyncpg alembic redis "celery[redis]" flower \
-    "python-jose[cryptography]" "passlib[argon2]" python-multipart structlog \
-    httpx tenacity qdrant-client pytest pytest-asyncio pytest-cov pytest-mock \
-    ruff mypy
+RUN pip install --upgrade pip && pip install -e ".[dev]"
 COPY . .
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "src"]
@@ -31,7 +27,7 @@ RUN pip install --upgrade pip && pip install .
 
 # ---------- prod ----------
 FROM python:3.13-slim AS prod
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/src
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 tesseract-ocr poppler-utils curl \
     && rm -rf /var/lib/apt/lists/* \

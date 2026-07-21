@@ -3,6 +3,8 @@ name: fake-news-detector
 x-backend-env: &backend-env
   env_file:
     - .env
+  environment:
+    PYTHONPATH: /app/src
 
 services:
   postgres:
