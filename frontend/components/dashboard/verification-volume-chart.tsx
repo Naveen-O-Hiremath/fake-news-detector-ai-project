@@ -67,49 +67,51 @@ export function VerificationVolumeChart() {
       <CardHeader>
         <CardTitle>Verification volume</CardTitle>
       </CardHeader>
-      <CardContent className="h-80">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={PLACEHOLDER_DATA} margin={{ left: -16, right: 8, top: 8 }}>
-            <defs>
-              <linearGradient id="verifiedFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="flaggedFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--chart-4)" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="var(--chart-4)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} stroke="var(--chart-gridline)" />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              stroke="var(--muted-foreground)"
-              fontSize={12}
-              minTickGap={24}
-            />
-            <YAxis tickLine={false} axisLine={false} stroke="var(--muted-foreground)" fontSize={12} />
-            <Tooltip content={<VolumeTooltip />} />
-            <Area
-              type="monotone"
-              dataKey="verified"
-              name="verified"
-              stroke="var(--chart-1)"
-              strokeWidth={2}
-              fill="url(#verifiedFill)"
-            />
-            <Area
-              type="monotone"
-              dataKey="flagged"
-              name="flagged"
-              stroke="var(--chart-4)"
-              strokeWidth={2}
-              fill="url(#flaggedFill)"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-        <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
+      <CardContent>
+        <div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={PLACEHOLDER_DATA} margin={{ left: -16, right: 8, top: 8 }}>
+              <defs>
+                <linearGradient id="verifiedFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.25} />
+                  <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="flaggedFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--chart-4)" stopOpacity={0.25} />
+                  <stop offset="100%" stopColor="var(--chart-4)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} stroke="var(--chart-gridline)" />
+              <XAxis
+                dataKey="date"
+                tickLine={false}
+                axisLine={false}
+                stroke="var(--muted-foreground)"
+                fontSize={12}
+                minTickGap={24}
+              />
+              <YAxis tickLine={false} axisLine={false} stroke="var(--muted-foreground)" fontSize={12} />
+              <Tooltip content={<VolumeTooltip />} />
+              <Area
+                type="monotone"
+                dataKey="verified"
+                name="verified"
+                stroke="var(--chart-1)"
+                strokeWidth={2}
+                fill="url(#verifiedFill)"
+              />
+              <Area
+                type="monotone"
+                dataKey="flagged"
+                name="flagged"
+                stroke="var(--chart-4)"
+                strokeWidth={2}
+                fill="url(#flaggedFill)"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="size-2 rounded-full" style={{ backgroundColor: "var(--chart-1)" }} />
             Verified

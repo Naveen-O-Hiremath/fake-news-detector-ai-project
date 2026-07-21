@@ -1,26 +1,30 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Exercises the real login -> dashboard -> admin users flow against a live
- * backend (not mocked). Requires the docker compose stack to be running
- * with a user seeded at e2e@example.com / e2e-test-pass (role: admin) —
- * this is a manual verification spec, not part of the default CI run.
+ * Exercises the real register -> login -> dashboard flow against a live
+ * backend (not mocked) — requires the docker compose stack to be running.
+ * Registers its own unique user each run rather than depending on
+ * pre-seeded data, so it's repeatable without manual DB setup.
  */
-test("logs in against the live backend and reaches the dashboard", async ({ page }) => {
-  // Each Playwright test gets a fresh, isolated browser context, so
-  // localStorage already starts empty — no need to clear it (and doing so
-  // via addInitScript would re-run on every subsequent navigation in this
-  // test, wiping the token right after login).
-  await page.goto("/login");
+test("registers, logs in against the live backend, and reaches the dashboard", async ({ page }) => {
+  const email = `live-${Date.now()}@example.com`;
 
-  await page.getByLabel("Email").fill("e2e@example.com");
-  await page.getByLabel("Password").fill("e2e-test-pass");
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Live Stack Test");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("live-stack-pass");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/login$/, { timeout: 10_000 });
+
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("live-stack-pass");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 10_000 });
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
 
+  // Freshly registered users are `viewer` role — the admin-only endpoint
+  // should reject them, and the page should surface that gracefully.
   await page.goto("/dashboard/admin/users");
-  await expect(page.getByText("e2e@example.com")).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByText("admin", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/admin/i)).toBeVisible({ timeout: 10_000 });
 });

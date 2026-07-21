@@ -1,8 +1,10 @@
 "use client";
 
-import { LogOut, User as UserIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { LogOut, Menu, ShieldCheck, User as UserIcon } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 
+import { currentNavLabel, NavLinks } from "@/components/layout/nav-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { logout } from "@/lib/auth-actions";
 import { useAuthStore } from "@/lib/auth-store";
 
@@ -28,7 +31,9 @@ function initials(name: string): string {
 
 export function DashboardHeader() {
   const router = useRouter();
+  const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   function handleLogout() {
     logout();
@@ -37,7 +42,29 @@ export function DashboardHeader() {
 
   return (
     <header className="flex h-14 items-center justify-between border-b px-4">
-      <div />
+      <div className="flex items-center gap-3">
+        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+          <SheetContent side="left" className="w-64 p-0" showCloseButton={false}>
+            <SheetHeader className="h-14 flex-row items-center gap-2 border-b px-4 py-0 font-semibold">
+              <ShieldCheck className="size-5 text-primary" />
+              <SheetTitle className="font-semibold">Fake News Detector</SheetTitle>
+            </SheetHeader>
+            <NavLinks onNavigate={() => setMobileNavOpen(false)} />
+          </SheetContent>
+        </Sheet>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden"
+          aria-label="Open navigation menu"
+          onClick={() => setMobileNavOpen(true)}
+        >
+          <Menu className="size-5" />
+        </Button>
+        <span className="text-sm font-medium text-muted-foreground">
+          {currentNavLabel(pathname)}
+        </span>
+      </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
         <DropdownMenu>

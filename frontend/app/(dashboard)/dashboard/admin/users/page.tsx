@@ -1,5 +1,6 @@
 "use client";
 
+import { ShieldAlert, Users as UsersIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -45,7 +46,15 @@ export default function AdminUsersPage() {
           <CardTitle>All users</CardTitle>
         </CardHeader>
         <CardContent>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <div className="flex flex-col items-center gap-2 py-10 text-center">
+              <ShieldAlert className="size-8 text-[var(--status-critical)]" />
+              <p className="text-sm font-medium">{error}</p>
+              <p className="text-sm text-muted-foreground">
+                You may need an administrator account to view this page.
+              </p>
+            </div>
+          )}
           {!error && !users && (
             <div className="space-y-2">
               {Array.from({ length: 4 }).map((_, i) => (
@@ -53,7 +62,13 @@ export default function AdminUsersPage() {
               ))}
             </div>
           )}
-          {users && (
+          {users && users.length === 0 && (
+            <div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
+              <UsersIcon className="size-8" />
+              <p className="text-sm">No users yet.</p>
+            </div>
+          )}
+          {users && users.length > 0 && (
             <Table>
               <TableHeader>
                 <TableRow>
