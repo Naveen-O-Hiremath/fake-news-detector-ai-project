@@ -26,6 +26,8 @@ export interface ApiError {
 
 export type ArticleStatus = "pending" | "processing" | "verified" | "failed";
 
+export type SourceType = "text" | "url" | "image" | "pdf";
+
 export type Verdict =
   | "true"
   | "mostly_true"
@@ -33,3 +35,43 @@ export type Verdict =
   | "mostly_false"
   | "false"
   | "unverifiable";
+
+export interface ArticleResponse {
+  id: string;
+  source_type: SourceType;
+  source_url: string | null;
+  language: string | null;
+  status: ArticleStatus;
+  error_message: string | null;
+  created_at: string;
+}
+
+export interface ArticleListResponse {
+  items: ArticleResponse[];
+  total: number;
+}
+
+export interface ExtractedClaimResponse {
+  text: string;
+  assessment: "supported" | "unsupported" | "misleading" | "unverifiable";
+  reasoning: string;
+}
+
+export interface EvidenceSourceResponse {
+  url: string;
+  title: string;
+}
+
+export interface VerificationReportResponse {
+  verdict: Verdict;
+  confidence_score: number;
+  explanation: string;
+  claims: ExtractedClaimResponse[];
+  sources: EvidenceSourceResponse[];
+  created_at: string;
+}
+
+export interface ArticleWithReportResponse {
+  article: ArticleResponse;
+  report: VerificationReportResponse | null;
+}

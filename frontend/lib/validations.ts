@@ -15,3 +15,16 @@ export const registerSchema = z.object({
     .max(128, "Password must be under 128 characters"),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const submitTextArticleSchema = z.object({
+  text: z
+    .string()
+    .min(20, "Enter at least 20 characters of text to analyze")
+    .max(20000, "Text must be under 20,000 characters"),
+});
+export type SubmitTextArticleInput = z.infer<typeof submitTextArticleSchema>;
+
+export const submitUrlArticleSchema = z.object({
+  url: z.string().url("Enter a valid URL, e.g. https://example.com/article"),
+});
+export type SubmitUrlArticleInput = z.infer<typeof submitUrlArticleSchema>;

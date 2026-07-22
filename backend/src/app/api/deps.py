@@ -12,9 +12,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import TokenError
 from app.domain.entities.user import User
 from app.domain.enums import UserRole
+from app.domain.repositories.article_repository import ArticleRepository
 from app.domain.repositories.user_repository import UserRepository
+from app.domain.repositories.verification_report_repository import VerificationReportRepository
 from app.infrastructure.database.session import get_db_session
+from app.infrastructure.repositories.sqlalchemy_article_repository import (
+    SqlAlchemyArticleRepository,
+)
 from app.infrastructure.repositories.sqlalchemy_user_repository import SqlAlchemyUserRepository
+from app.infrastructure.repositories.sqlalchemy_verification_report_repository import (
+    SqlAlchemyVerificationReportRepository,
+)
 from app.infrastructure.security.jwt_handler import TokenType, decode_token
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
@@ -24,6 +32,18 @@ async def get_user_repository(
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> UserRepository:
     return SqlAlchemyUserRepository(session)
+
+
+async def get_article_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> ArticleRepository:
+    return SqlAlchemyArticleRepository(session)
+
+
+async def get_verification_report_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> VerificationReportRepository:
+    return SqlAlchemyVerificationReportRepository(session)
 
 
 async def get_current_user(

@@ -7,9 +7,9 @@ independently of internal use-case contracts.
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl
 
-from app.domain.enums import UserRole
+from app.domain.enums import ArticleStatus, SourceType, UserRole, Verdict
 
 
 class RegisterRequest(BaseModel):
@@ -58,3 +58,51 @@ class HealthResponse(BaseModel):
 class ErrorResponse(BaseModel):
     error_code: str
     message: str
+
+
+class ArticleSubmitTextRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+
+
+class ArticleSubmitUrlRequest(BaseModel):
+    url: HttpUrl
+
+
+class ArticleResponse(BaseModel):
+    id: UUID
+    source_type: SourceType
+    source_url: str | None
+    language: str | None
+    status: ArticleStatus
+    error_message: str | None
+    created_at: datetime
+
+
+class ArticleListResponse(BaseModel):
+    items: list[ArticleResponse]
+    total: int
+
+
+class ExtractedClaimResponse(BaseModel):
+    text: str
+    assessment: str
+    reasoning: str
+
+
+class EvidenceSourceResponse(BaseModel):
+    url: str
+    title: str
+
+
+class VerificationReportResponse(BaseModel):
+    verdict: Verdict
+    confidence_score: float
+    explanation: str
+    claims: list[ExtractedClaimResponse]
+    sources: list[EvidenceSourceResponse]
+    created_at: datetime
+
+
+class ArticleWithReportResponse(BaseModel):
+    article: ArticleResponse
+    report: VerificationReportResponse | None

@@ -18,11 +18,19 @@ os.environ.setdefault("LOG_JSON", "false")
 
 from httpx import ASGITransport, AsyncClient  # noqa: E402
 
-from app.api.deps import get_user_repository  # noqa: E402
+from app.api.deps import (  # noqa: E402
+    get_article_repository,
+    get_user_repository,
+    get_verification_report_repository,
+)
 from app.domain.entities.user import User  # noqa: E402
 from app.domain.enums import UserRole  # noqa: E402
 from app.main import app  # noqa: E402
-from tests.fakes import FakeUserRepository  # noqa: E402
+from tests.fakes import (  # noqa: E402
+    FakeArticleRepository,
+    FakeUserRepository,
+    FakeVerificationReportRepository,
+)
 
 
 @pytest.fixture
@@ -30,9 +38,27 @@ def fake_user_repository() -> FakeUserRepository:
     return FakeUserRepository()
 
 
+@pytest.fixture
+def fake_article_repository() -> FakeArticleRepository:
+    return FakeArticleRepository()
+
+
+@pytest.fixture
+def fake_verification_report_repository() -> FakeVerificationReportRepository:
+    return FakeVerificationReportRepository()
+
+
 @pytest_asyncio.fixture
-async def api_client(fake_user_repository: FakeUserRepository) -> AsyncGenerator[AsyncClient]:
+async def api_client(
+    fake_user_repository: FakeUserRepository,
+    fake_article_repository: FakeArticleRepository,
+    fake_verification_report_repository: FakeVerificationReportRepository,
+) -> AsyncGenerator[AsyncClient]:
     app.dependency_overrides[get_user_repository] = lambda: fake_user_repository
+    app.dependency_overrides[get_article_repository] = lambda: fake_article_repository
+    app.dependency_overrides[get_verification_report_repository] = (
+        lambda: fake_verification_report_repository
+    )
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client

@@ -51,7 +51,9 @@ class Settings(BaseSettings):
     qdrant_collection: str = "evidence_chunks"
 
     # ---- AI ----
-    llm_provider: Literal["anthropic", "openai"] = "anthropic"
+    llm_provider: Literal["gemini", "anthropic", "openai"] = "gemini"
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash"
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None
     embedding_model: str = "text-embedding-3-small"

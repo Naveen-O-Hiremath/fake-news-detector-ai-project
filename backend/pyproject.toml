@@ -21,6 +21,7 @@ dependencies = [
     "httpx>=0.27.0",
     "tenacity>=9.0.0",
     "qdrant-client>=1.12.0",
+    "beautifulsoup4>=4.12.3",
     "langgraph>=0.2.0",
     "langchain-core>=0.3.0",
     # pydantic-ai (the full "batteries-included" package) pulls every
@@ -82,6 +83,8 @@ omit = [
     # in CI with a postgres service container) rather than the fast unit/API
     # suite, which substitutes FakeUserRepository. See docs/testing-strategy.md.
     "src/app/infrastructure/repositories/sqlalchemy_user_repository.py",
+    "src/app/infrastructure/repositories/sqlalchemy_article_repository.py",
+    "src/app/infrastructure/repositories/sqlalchemy_verification_report_repository.py",
 ]
 
 [tool.coverage.report]
