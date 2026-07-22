@@ -22,6 +22,9 @@ async def test_non_admin_forbidden_from_listing_users(api_client: AsyncClient) -
 
     response = await api_client.get("/api/v1/users", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 403
+    body = response.json()
+    assert body["error_code"] == "permission_denied"
+    assert "admin" in body["message"]
 
 
 @pytest.mark.asyncio
@@ -41,3 +44,5 @@ async def test_admin_can_list_users(
 async def test_anonymous_forbidden_from_users_endpoint(api_client: AsyncClient) -> None:
     response = await api_client.get("/api/v1/users")
     assert response.status_code == 401
+    body = response.json()
+    assert body["message"]

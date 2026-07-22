@@ -9,7 +9,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import TokenError
+from app.core.exceptions import PermissionDeniedError, TokenError
 from app.domain.entities.user import User
 from app.domain.enums import UserRole
 from app.domain.repositories.article_repository import ArticleRepository
@@ -80,9 +80,8 @@ def require_roles(
 
     async def _guard(current_user: CurrentUser) -> User:
         if current_user.role not in allowed_roles:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Requires one of roles: {', '.join(r.value for r in allowed_roles)}",
+            raise PermissionDeniedError(
+                f"Requires one of roles: {', '.join(r.value for r in allowed_roles)}"
             )
         return current_user
 

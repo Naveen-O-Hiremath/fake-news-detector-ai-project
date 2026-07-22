@@ -14,8 +14,11 @@ from app.api.schemas import (
     ArticleSubmitTextRequest,
     ArticleSubmitUrlRequest,
     ArticleWithReportResponse,
+    DailyVolumeResponse,
+    DashboardStatsResponse,
     EvidenceSourceResponse,
     ExtractedClaimResponse,
+    VerdictCountResponse,
     VerificationReportResponse,
 )
 from app.application.dto.article_dto import (
@@ -24,6 +27,7 @@ from app.application.dto.article_dto import (
     SubmitArticleInput,
 )
 from app.application.use_cases.articles.get_article import GetArticleUseCase
+from app.application.use_cases.articles.get_dashboard_stats import GetDashboardStatsUseCase
 from app.application.use_cases.articles.list_articles import ListArticlesUseCase
 from app.application.use_cases.articles.submit_article import SubmitArticleUseCase
 from app.core.exceptions import PermissionDeniedError
@@ -138,6 +142,32 @@ async def list_articles(
     use_case = ListArticlesUseCase(article_repository)
     articles = await use_case.execute(current_user.id, offset=offset, limit=limit)
     return ArticleListResponse(items=[_to_response(a) for a in articles], total=len(articles))
+
+
+@router.get("/stats", response_model=DashboardStatsResponse)
+async def get_dashboard_stats(
+    current_user: CurrentUser,
+    article_repository: Annotated[ArticleRepository, Depends(get_article_repository)],
+    report_repository: Annotated[
+        VerificationReportRepository, Depends(get_verification_report_repository)
+    ],
+) -> DashboardStatsResponse:
+    use_case = GetDashboardStatsUseCase(article_repository, report_repository)
+    stats = await use_case.execute(current_user.id)
+    return DashboardStatsResponse(
+        total_articles=stats.total_articles,
+        verified_count=stats.verified_count,
+        flagged_count=stats.flagged_count,
+        pending_count=stats.pending_count,
+        verdict_distribution=[
+            VerdictCountResponse(verdict=v.verdict, count=v.count)
+            for v in stats.verdict_distribution
+        ],
+        daily_volume=[
+            DailyVolumeResponse(date=d.date, verified=d.verified, flagged=d.flagged)
+            for d in stats.daily_volume
+        ],
+    )
 
 
 @router.get("/{article_id}", response_model=ArticleWithReportResponse)

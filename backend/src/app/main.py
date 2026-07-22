@@ -4,7 +4,7 @@ config, logging, middleware, routers, and error handling together."""
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -56,6 +56,17 @@ def create_app() -> FastAPI:
         return JSONResponse(
             status_code=exc.status_code,
             content=ErrorResponse(error_code=exc.error_code, message=exc.message).model_dump(),
+        )
+
+    @app.exception_handler(HTTPException)
+    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        logger.warning(
+            "http_exception", status_code=exc.status_code, detail=exc.detail, path=request.url.path
+        )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=ErrorResponse(error_code="http_error", message=str(exc.detail)).model_dump(),
+            headers=exc.headers,
         )
 
     @app.exception_handler(Exception)

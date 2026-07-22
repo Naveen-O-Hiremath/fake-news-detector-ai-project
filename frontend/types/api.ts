@@ -75,3 +75,33 @@ export interface ArticleWithReportResponse {
   article: ArticleResponse;
   report: VerificationReportResponse | null;
 }
+
+export interface VerdictCountResponse {
+  verdict: Verdict;
+  count: number;
+}
+
+export interface DailyVolumeResponse {
+  date: string;
+  verified: number;
+  flagged: number;
+}
+
+export interface DashboardStatsResponse {
+  total_articles: number;
+  verified_count: number;
+  flagged_count: number;
+  pending_count: number;
+  verdict_distribution: VerdictCountResponse[];
+  daily_volume: DailyVolumeResponse[];
+}
+
+export interface VerificationRecordResponse {
+  article: ArticleResponse;
+  report: VerificationReportResponse;
+}
+
+export interface VerificationListResponse {
+  items: VerificationRecordResponse[];
+  total: number;
+}

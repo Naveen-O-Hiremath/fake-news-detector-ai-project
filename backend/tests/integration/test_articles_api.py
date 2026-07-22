@@ -192,6 +192,40 @@ async def test_admin_can_view_any_article(
 
 
 @pytest.mark.asyncio
+async def test_stats_reflects_own_submissions_only(
+    api_client: AsyncClient, fake_article_repository: FakeArticleRepository
+) -> None:
+    token = await _register_and_login(api_client, "stats-owner@example.com")
+
+    await fake_article_repository.create(
+        Article(submitted_by_id=uuid4(), source_type=SourceType.TEXT, raw_text="someone else's")
+    )
+    with patch("app.api.v1.endpoints.articles.verify_article_task"):
+        await api_client.post(
+            "/api/v1/articles/text",
+            json={"text": "my own claim"},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    response = await api_client.get(
+        "/api/v1/articles/stats", headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total_articles"] == 1
+    assert body["pending_count"] == 1
+    assert len(body["daily_volume"]) == 14
+    assert len(body["verdict_distribution"]) == 6
+
+
+@pytest.mark.asyncio
+async def test_stats_requires_auth(api_client: AsyncClient) -> None:
+    response = await api_client.get("/api/v1/articles/stats")
+    assert response.status_code == 401
+
+
+@pytest.mark.asyncio
 async def test_get_nonexistent_article_returns_404(api_client: AsyncClient) -> None:
     token = await _register_and_login(api_client, "not-found@example.com")
 

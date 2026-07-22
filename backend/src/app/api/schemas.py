@@ -106,3 +106,33 @@ class VerificationReportResponse(BaseModel):
 class ArticleWithReportResponse(BaseModel):
     article: ArticleResponse
     report: VerificationReportResponse | None
+
+
+class VerdictCountResponse(BaseModel):
+    verdict: Verdict
+    count: int
+
+
+class DailyVolumeResponse(BaseModel):
+    date: str
+    verified: int
+    flagged: int
+
+
+class DashboardStatsResponse(BaseModel):
+    total_articles: int
+    verified_count: int
+    flagged_count: int
+    pending_count: int
+    verdict_distribution: list[VerdictCountResponse]
+    daily_volume: list[DailyVolumeResponse]
+
+
+class VerificationRecordResponse(BaseModel):
+    article: ArticleResponse
+    report: VerificationReportResponse
+
+
+class VerificationListResponse(BaseModel):
+    items: list[VerificationRecordResponse]
+    total: int
